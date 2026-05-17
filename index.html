@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ゼロイチ思考力診断 | 山田式ビジネス診断</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --pink: #ff6b9d;
+      --purple: #c44dff;
+      --dark: #2d1b3d;
+      --bg: #fff5fb;
+      --card: #ffffff;
+      --gray: #666;
+      --light: #f0e8f8;
+    }
+
+    body {
+      font-family: 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Meiryo', sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+      animation: fadeUp 0.4s ease both;
+    }
+    .screen.active { display: block; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── START ─── */
+    .hero { text-align: center; padding-top: 32px; }
+
+    .hero-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 20px;
+      margin-bottom: 20px;
+      letter-spacing: 0.05em;
+    }
+
+    .hero-emoji { font-size: 64px; margin-bottom: 16px; }
+
+    .hero h1 {
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--dark);
+      line-height: 1.45;
+      margin-bottom: 10px;
+    }
+    .hero h1 .grad {
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      font-size: 13px;
+      color: var(--gray);
+      line-height: 1.7;
+      margin-bottom: 28px;
+    }
+
+    .meta-row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+    .meta-card {
+      flex: 1;
+      background: #fff;
+      border-radius: 16px;
+      padding: 14px 8px;
+      text-align: center;
+      box-shadow: 0 4px 16px rgba(196,77,255,.08);
+    }
+    .meta-card .num {
+      font-size: 22px;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .meta-card .lbl { font-size: 10px; color: var(--gray); margin-top: 3px; }
+
+    .axes-list {
+      background: #fff;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 4px 16px rgba(196,77,255,.08);
+      margin-bottom: 28px;
+      text-align: left;
+    }
+    .axes-list h3 {
+      font-size: 12px;
+      color: var(--purple);
+      font-weight: 700;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .axes-list ul {
+      list-style: none;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .axes-list li {
+      font-size: 12px;
+      color: var(--dark);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-start {
+      width: 100%;
+      padding: 18px;
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      color: #fff;
+      border: none;
+      border-radius: 50px;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 28px rgba(196,77,255,.35);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .btn-start:hover { transform: translateY(-2px); box-shadow: 0 12px 36px rgba(196,77,255,.4); }
+    .btn-start:active { transform: translateY(0); }
+
+    /* ─── QUESTION ─── */
+    .prog-wrap { margin-bottom: 20px; }
+    .prog-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      margin-bottom: 6px;
+    }
+    .prog-step { color: var(--gray); }
+    .prog-cat  { color: var(--pink); font-weight: 700; }
+    .prog-bar  {
+      height: 7px;
+      background: var(--light);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .prog-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--pink), var(--purple));
+      border-radius: 4px;
+      transition: width .45s ease;
+    }
+
+    .q-card {
+      background: #fff;
+      border-radius: 24px;
+      padding: 28px 22px;
+      box-shadow: 0 8px 32px rgba(196,77,255,.1);
+      margin-bottom: 20px;
+    }
+    .q-cat {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .q-icon { font-size: 26px; }
+    .q-cat-name { font-size: 13px; font-weight: 700; color: var(--purple); }
+    .q-cat-desc { font-size: 11px; color: var(--gray); }
+
+    .q-text {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.6;
+      color: var(--dark);
+      margin-bottom: 26px;
+    }
+
+    .scale-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--gray);
+      margin-bottom: 10px;
+      padding: 0 4px;
+    }
+
+    .scale-btns {
+      display: flex;
+      gap: 10px;
+    }
+    .scale-btn {
+      flex: 1;
+      aspect-ratio: 1;
+      border: 2px solid #eee;
+      border-radius: 50%;
+      background: #fff;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 700;
+      color: #bbb;
+      transition: all .18s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .scale-btn:hover { border-color: var(--pink); color: var(--pink); transform: scale(1.08); }
+    .scale-btn.sel {
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      border-color: transparent;
+      color: #fff;
+      transform: scale(1.15);
+      box-shadow: 0 4px 16px rgba(196,77,255,.35);
+    }
+
+    /* ─── LOADING ─── */
+    #screen-loading { text-align: center; padding-top: 100px; }
+    .spinner {
+      width: 56px; height: 56px;
+      border: 5px solid var(--light);
+      border-top-color: var(--purple);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+      margin: 0 auto 24px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #screen-loading p { font-size: 14px; color: var(--gray); }
+
+    /* ─── RESULT ─── */
+    .res-header { text-align: center; padding: 28px 0 20px; }
+
+    .score-ring {
+      width: 150px; height: 150px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 18px;
+      box-shadow: 0 12px 40px rgba(196,77,255,.3);
+    }
+    .score-num {
+      font-size: 46px;
+      font-weight: 900;
+      color: #fff;
+      line-height: 1;
+    }
+    .score-unit { font-size: 13px; color: rgba(255,255,255,.8); }
+
+    .level-badge {
+      display: inline-block;
+      padding: 6px 20px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .res-level { font-size: 20px; font-weight: 900; color: var(--dark); margin-bottom: 8px; }
+    .res-desc  { font-size: 13px; color: var(--gray); line-height: 1.7; margin-bottom: 28px; }
+
+    /* radar */
+    .radar-card {
+      background: #fff;
+      border-radius: 24px;
+      padding: 22px 16px;
+      box-shadow: 0 8px 32px rgba(196,77,255,.08);
+      margin-bottom: 20px;
+    }
+    .radar-card h3 { font-size: 13px; font-weight: 700; color: var(--dark); text-align: center; margin-bottom: 16px; }
+    .radar-wrap { display: flex; justify-content: center; }
+
+    /* category bars */
+    .cat-list { display: flex; flex-direction: column; gap: 11px; margin-bottom: 28px; }
+    .cat-item {
+      background: #fff;
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: 0 3px 14px rgba(196,77,255,.07);
+    }
+    .cat-row1 { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .cat-emoji { font-size: 18px; }
+    .cat-name  { font-size: 12px; font-weight: 700; color: var(--dark); flex: 1; }
+    .cat-pct   { font-size: 12px; font-weight: 700; }
+    .cat-bar   { height: 6px; background: var(--light); border-radius: 3px; overflow: hidden; margin-bottom: 8px; }
+    .cat-fill  { height: 100%; border-radius: 3px; transition: width 1.2s ease; }
+    .cat-fb    { font-size: 11px; color: var(--gray); line-height: 1.55; }
+
+    /* CTA */
+    .cta-card {
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      border-radius: 24px;
+      padding: 26px 22px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .cta-card h3 { font-size: 16px; font-weight: 800; color: #fff; margin-bottom: 8px; }
+    .cta-card p  { font-size: 12px; color: rgba(255,255,255,.88); line-height: 1.6; margin-bottom: 18px; }
+    .btn-white {
+      display: inline-block;
+      padding: 13px 30px;
+      background: #fff;
+      color: var(--purple);
+      border: none;
+      border-radius: 50px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: 0 4px 16px rgba(0,0,0,.12);
+    }
+
+    .btn-retry {
+      width: 100%;
+      padding: 16px;
+      background: transparent;
+      border: 2px solid var(--pink);
+      color: var(--pink);
+      border-radius: 50px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 16px;
+      transition: all .2s;
+    }
+    .btn-retry:hover { background: var(--pink); color: #fff; }
+
+    .credit {
+      text-align: center;
+      font-size: 11px;
+      color: #bbb;
+      padding-bottom: 24px;
+    }
+    .credit a { color: var(--pink); text-decoration: none; }
+  </style>
+</head>
+<body>
+
+<!-- ════════════════ START ════════════════ -->
+<div id="screen-start" class="screen active">
+  <div class="hero">
+    <div class="hero-badge">山田淳子 式 ビジネス思考診断</div>
+    <div class="hero-emoji">🚀</div>
+    <h1>ビジネス<span class="grad">0→1</span><br>思考力診断</h1>
+    <p>
+      「頑張ってるのに売れない…」<br>
+      その原因、思考のどこかにあるかもしれません。<br>
+      16問に答えて、あなたのゼロイチ思考力を<br>速攻チェックしましょう。
+    </p>
+
+    <div class="meta-row">
+      <div class="meta-card">
+        <div class="num">16問</div>
+        <div class="lbl">質問数</div>
+      </div>
+      <div class="meta-card">
+        <div class="num">3分</div>
+        <div class="lbl">所要時間</div>
+      </div>
+      <div class="meta-card">
+        <div class="num">8軸</div>
+        <div class="lbl">診断カテゴリ</div>
+      </div>
+    </div>
+
+    <div class="axes-list">
+      <h3>📊 診断する8つの思考軸</h3>
+      <ul>
+        <li>🎁 ギブ思考</li>
+        <li>🎯 市場適合</li>
+        <li>💎 強み認識</li>
+        <li>🧭 行動方向性</li>
+        <li>📱 売れる導線</li>
+        <li>✨ 自己肯定</li>
+        <li>⚙️ 仕組み化</li>
+        <li>🚀 最短ルート</li>
+      </ul>
+    </div>
+
+    <button class="btn-start" onclick="startDiag()">診断スタート ▶</button>
+  </div>
+</div>
+
+<!-- ════════════════ QUESTION ════════════════ -->
+<div id="screen-question" class="screen">
+  <div class="prog-wrap">
+    <div class="prog-meta">
+      <span class="prog-step" id="prog-step">質問 1 / 16</span>
+      <span class="prog-cat"  id="prog-cat"></span>
+    </div>
+    <div class="prog-bar">
+      <div class="prog-fill" id="prog-fill" style="width:6%"></div>
+    </div>
+  </div>
+
+  <div class="q-card">
+    <div class="q-cat">
+      <span class="q-icon" id="q-icon"></span>
+      <div>
+        <div class="q-cat-name" id="q-cat-name"></div>
+        <div class="q-cat-desc" id="q-cat-desc"></div>
+      </div>
+    </div>
+    <div class="q-text" id="q-text"></div>
+
+    <div class="scale-labels">
+      <span>全くそう思わない</span>
+      <span>強くそう思う</span>
+    </div>
+    <div class="scale-btns" id="scale-btns">
+      <button class="scale-btn" onclick="answer(1)">1</button>
+      <button class="scale-btn" onclick="answer(2)">2</button>
+      <button class="scale-btn" onclick="answer(3)">3</button>
+      <button class="scale-btn" onclick="answer(4)">4</button>
+      <button class="scale-btn" onclick="answer(5)">5</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ LOADING ════════════════ -->
+<div id="screen-loading" class="screen">
+  <div class="spinner"></div>
+  <p>思考力を分析中…✨</p>
+</div>
+
+<!-- ════════════════ RESULT ════════════════ -->
+<div id="screen-result" class="screen">
+  <div class="res-header">
+    <div class="score-ring">
+      <div class="score-num" id="res-score">0</div>
+      <div class="score-unit">/ 100</div>
+    </div>
+    <div class="level-badge" id="res-badge"></div>
+    <div class="res-level"   id="res-level"></div>
+    <div class="res-desc"    id="res-desc"></div>
+  </div>
+
+  <div class="radar-card">
+    <h3>🕸 8軸レーダーチャート</h3>
+    <div class="radar-wrap">
+      <svg id="radar-svg" width="280" height="280" viewBox="0 0 280 280"></svg>
+    </div>
+  </div>
+
+  <div class="cat-list" id="cat-list"></div>
+
+  <div class="cta-card">
+    <h3>🌸 もっと詳しく学びたい方へ</h3>
+    <p>
+      ノウハウ＋マインド＋行動＝安定堅実ビジネス<br>
+      山田淳子さんのInstagramで0→1のリアルを学べます
+    </p>
+    <a class="btn-white" href="https://www.instagram.com/yamada_mind/" target="_blank">
+      @yamada_mind をフォロー 📷
+    </a>
+  </div>
+
+  <button class="btn-retry" onclick="retry()">もう一度診断する 🔄</button>
+
+  <div class="credit">
+    診断監修：<a href="https://www.instagram.com/yamada_mind/" target="_blank">@yamada_mind</a>
+    山田淳子 ∥ 自信ゼロ→月30万 行動設計ビジネス
+  </div>
+</div>
+
+<script>
+// ── DATA ────────────────────────────────────────────────────
+const CATS = [
+  {
+    id: 'give', name: 'ギブ思考', icon: '🎁', desc: '与えて選ばれる力',
+    qs: [
+      'お金を稼ぐより先に、相手の役に立つことを考えて行動している',
+      '「売り込む」より「この人の問題を解決したい」という気持ちで動いている'
+    ],
+    fb: {
+      high: '「売り込まなくても選ばれる人」への道が開けています。ギブ思考が自然な集客力を生み出します。',
+      mid:  'もう少しギブの視点を意識すると、自然と声がかかる存在になれます。お客様への関心を高めましょう。',
+      low:  'まず「相手に何を届けられるか」を考えることから始めましょう。ギブ思考が0→1の土台です。'
+    }
+  },
+  {
+    id: 'market', name: '市場適合', icon: '🎯', desc: '求められるものを届ける力',
+    qs: [
+      'やりたいことより「ターゲットが求めていること」を優先して考えている',
+      'お客様が何に困り、何を欲しがっているか具体的に把握している'
+    ],
+    fb: {
+      high: '市場を見る目が育っています！「売れる発信」の基礎が整い、自己流から卒業できています。',
+      mid:  'ターゲットの悩みをもう少し深掘りすると、発信の刺さり方が格段に変わります。',
+      low:  '自己流になっていないか確認を。「求められているものを届ける」がビジネスの大原則です。'
+    }
+  },
+  {
+    id: 'strength', name: '強み認識', icon: '💎', desc: '自分の価値を知る力',
+    qs: [
+      '自分の強みや得意なことを具体的に言語化できる',
+      '「私だからこそできること」を自信を持って言える'
+    ],
+    fb: {
+      high: '自分の価値をしっかり認識できています！強みを軸にした商品設計が今すぐできます。',
+      mid:  'まだ見つけられていない強みがあるかも。周りから感謝されることを棚卸ししてみて。',
+      low:  '強みの発掘が0→1への第一歩。「当たり前にできること」が誰かの宝物になります。'
+    }
+  },
+  {
+    id: 'direction', name: '行動方向性', icon: '🧭', desc: '正しい方向に動く力',
+    qs: [
+      '頑張る量より「方向性が正しいか」を意識して行動している',
+      '迷ったとき「なぜこの行動をするのか」を説明できる'
+    ],
+    fb: {
+      high: '方向性が定まっています！努力が結果に直結しやすい状態です。このまま加速しましょう。',
+      mid:  '行動量は十分でも方向がズレると遠回りに。定期的に「この行動は正しいか？」と確認を。',
+      low:  '「頑張ってるのに売れない」は方向ズレが原因のことが多い。まず方向性の確認から始めましょう。'
+    }
+  },
+  {
+    id: 'funnel', name: '売れる導線', icon: '📱', desc: 'SNSから収益に繋げる力',
+    qs: [
+      'SNS発信から申し込みに至るまでの流れを理解している',
+      '発信→信頼構築→収益化の導線を意識して設計できている'
+    ],
+    fb: {
+      high: '導線設計ができています！発信が収益に変わる仕組みが整いつつあります。',
+      mid:  '発信を頑張っていても収益導線が弱いと結果が出にくい。発信→信頼→申込の流れを見直しましょう。',
+      low:  'SNSで発信しても売れない原因は「導線のなさ」。収益化の流れを体系的に学ぶことが急務です。'
+    }
+  },
+  {
+    id: 'selfworth', name: '自己肯定', icon: '✨', desc: '自分を信じて動く力',
+    qs: [
+      '自信が十分でなくても「まずやってみよう」と動ける',
+      '失敗しても「次に活かせる学びがある」と前向きに捉えられる'
+    ],
+    fb: {
+      high: '自己肯定感の土台が育っています！不安があっても前に進める力が0→1を引き寄せます。',
+      mid:  '完璧を待たずに動く練習をしましょう。自信は行動した後についてきます。',
+      low:  '自己評価の低さがブレーキになっています。「自信ゼロでも稼げる」を知ることが突破口になります。'
+    }
+  },
+  {
+    id: 'systems', name: '仕組み化', icon: '⚙️', desc: '安定収益を作る力',
+    qs: [
+      '一時的な売上ではなく、安定した収益の仕組みを意識している',
+      '感情に左右されず継続できる仕組みや習慣を作れている'
+    ],
+    fb: {
+      high: '仕組み化の視点があります！感情ではなく仕組みで動く安定ビジネスの土台が育っています。',
+      mid:  '仕組み思考を意識するだけで月商の安定度が変わります。小さな仕組みから作り始めましょう。',
+      low:  '継続できない原因は意志力ではなく仕組みの不在。まず毎日できる小さな仕組みから始めましょう。'
+    }
+  },
+  {
+    id: 'route', name: '最短ルート', icon: '🚀', desc: '遠回りせず進む力',
+    qs: [
+      '遠回りを減らすために正しい情報や環境を積極的に選んでいる',
+      '自己流にこだわらず素直に学び・取り入れる姿勢がある'
+    ],
+    fb: {
+      high: '最短ルート思考が身についています！素直さと正しい環境選びでさらに加速できます。',
+      mid:  '「素直さ」がスピードを変えます。実績ある人の方法を取り入れる勇気を持ちましょう。',
+      low:  '自己流は時間のロスです。0→1最速達成には「正しいルートを知る」ことが最優先です。'
+    }
+  }
+];
+
+const LEVELS = [
+  { min: 90, label: '覚醒済み',   color: '#ff6b9d', bg: 'rgba(255,107,157,.12)', desc: '0→1に必要な思考がほぼ揃っています！あとは行動あるのみ。今すぐ最初の一歩を踏み出しましょう。' },
+  { min: 75, label: '開花寸前',   color: '#c44dff', bg: 'rgba(196,77,255,.12)',  desc: '思考の土台はできています。弱い部分を少し鍛えるだけで、一気に0→1が近づきます。' },
+  { min: 55, label: '成長期',     color: '#ff9f43', bg: 'rgba(255,159,67,.12)',  desc: '伸びしろがたくさんあります！スコアの低い軸を意識的に鍛えることで加速できます。' },
+  { min: 35, label: '準備段階',   color: '#48dbfb', bg: 'rgba(72,219,251,.12)',  desc: '土台を固める段階です。正しいノウハウとマインドを身につければ必ず変われます。' },
+  { min:  0, label: '始まりの時', color: '#a29bfe', bg: 'rgba(162,155,254,.12)', desc: 'すべてはここから始まります。自信ゼロでも月30万を達成した人は必ず最初に「知ること」を選びました。' }
+];
+
+// ── STATE ───────────────────────────────────────────────────
+let answers = [];
+let current = 0;
+const TOTAL = CATS.length * 2; // 16
+
+function flatQuestions() {
+  const list = [];
+  CATS.forEach(c => c.qs.forEach((q, qi) => list.push({ cat: c, q, qi })));
+  return list;
+}
+
+// ── NAVIGATION ──────────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById('screen-' + id);
+  el.classList.remove('active');
+  void el.offsetWidth;
+  el.classList.add('active');
+  window.scrollTo({ top: 0 });
+}
+
+function startDiag() {
+  answers = [];
+  current = 0;
+  renderQuestion();
+  showScreen('question');
+}
+
+function retry() {
+  startDiag();
+}
+
+// ── QUESTION RENDER ─────────────────────────────────────────
+function renderQuestion() {
+  const qs = flatQuestions();
+  const { cat, q } = qs[current];
+
+  document.getElementById('prog-step').textContent = `質問 ${current + 1} / ${TOTAL}`;
+  document.getElementById('prog-cat').textContent   = cat.icon + ' ' + cat.name;
+  document.getElementById('prog-fill').style.width  = `${((current + 1) / TOTAL) * 100}%`;
+
+  document.getElementById('q-icon').textContent     = cat.icon;
+  document.getElementById('q-cat-name').textContent = cat.name;
+  document.getElementById('q-cat-desc').textContent = cat.desc;
+  document.getElementById('q-text').textContent     = q;
+
+  document.querySelectorAll('.scale-btn').forEach(b => b.classList.remove('sel'));
+}
+
+function answer(val) {
+  document.querySelectorAll('.scale-btn').forEach((b, i) => {
+    b.classList.toggle('sel', i + 1 === val);
+  });
+
+  setTimeout(() => {
+    answers.push(val);
+    current++;
+    if (current < TOTAL) {
+      renderQuestion();
+    } else {
+      showScreen('loading');
+      setTimeout(showResult, 1400);
+    }
+  }, 300);
+}
+
+// ── RESULT ──────────────────────────────────────────────────
+function showResult() {
+  // Compute per-cat scores (0–100)
+  const catScores = CATS.map((c, ci) => {
+    const a1 = answers[ci * 2];
+    const a2 = answers[ci * 2 + 1];
+    return Math.round(((a1 + a2) / 10) * 100);
+  });
+
+  const total = Math.round(catScores.reduce((s, v) => s + v, 0) / CATS.length);
+
+  const lv = LEVELS.find(l => total >= l.min);
+
+  // Score display
+  animateNumber('res-score', total);
+
+  // Badge + level
+  const badge = document.getElementById('res-badge');
+  badge.textContent    = lv.label;
+  badge.style.background = lv.bg;
+  badge.style.color      = lv.color;
+
+  document.getElementById('res-level').textContent = levelTitle(total);
+  document.getElementById('res-desc').textContent  = lv.desc;
+
+  // Radar
+  drawRadar(catScores);
+
+  // Cat list
+  const listEl = document.getElementById('cat-list');
+  listEl.innerHTML = '';
+  CATS.forEach((c, i) => {
+    const pct = catScores[i];
+    const fb  = pct >= 70 ? c.fb.high : pct >= 40 ? c.fb.mid : c.fb.low;
+    const col = pct >= 70 ? 'var(--pink)' : pct >= 40 ? '#ff9f43' : '#a29bfe';
+
+    const div = document.createElement('div');
+    div.className = 'cat-item';
+    div.innerHTML = `
+      <div class="cat-row1">
+        <span class="cat-emoji">${c.icon}</span>
+        <span class="cat-name">${c.name}</span>
+        <span class="cat-pct" style="color:${col}">${pct}%</span>
+      </div>
+      <div class="cat-bar">
+        <div class="cat-fill" style="width:0%;background:${col}" data-pct="${pct}"></div>
+      </div>
+      <div class="cat-fb">${fb}</div>
+    `;
+    listEl.appendChild(div);
+  });
+
+  showScreen('result');
+
+  // Animate bars after paint
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      document.querySelectorAll('.cat-fill').forEach(el => {
+        el.style.width = el.dataset.pct + '%';
+      });
+    });
+  });
+}
+
+function levelTitle(score) {
+  if (score >= 90) return '今すぐ動ける！あとは行動だけ 🔥';
+  if (score >= 75) return '思考は整ってきた。一押しで開花 🌸';
+  if (score >= 55) return '伸びしろがたっぷり！ここから加速 📈';
+  if (score >= 35) return '土台を固めればここから変われる 🌱';
+  return 'ゼロからのスタート。それが一番強い ✨';
+}
+
+// ── ANIMATE NUMBER ───────────────────────────────────────────
+function animateNumber(id, target) {
+  const el = document.getElementById(id);
+  let n = 0;
+  const step = Math.ceil(target / 40);
+  const iv = setInterval(() => {
+    n = Math.min(n + step, target);
+    el.textContent = n;
+    if (n >= target) clearInterval(iv);
+  }, 30);
+}
+
+// ── RADAR CHART (SVG) ────────────────────────────────────────
+function drawRadar(scores) {
+  const svg   = document.getElementById('radar-svg');
+  const cx = 140, cy = 140, R = 110;
+  const N = CATS.length;
+
+  function pt(i, r) {
+    const a = (Math.PI * 2 * i / N) - Math.PI / 2;
+    return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+  }
+
+  function poly(pts) {
+    return pts.map(p => p.join(',')).join(' ');
+  }
+
+  let html = '';
+
+  // Grid rings
+  [0.25, 0.5, 0.75, 1].forEach(frac => {
+    const pts = Array.from({ length: N }, (_, i) => pt(i, R * frac));
+    html += `<polygon points="${poly(pts)}" fill="none" stroke="#e8d8f8" stroke-width="1"/>`;
+  });
+
+  // Axes
+  for (let i = 0; i < N; i++) {
+    const [x, y] = pt(i, R);
+    html += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#e8d8f8" stroke-width="1"/>`;
+  }
+
+  // Data polygon
+  const dataPts = scores.map((s, i) => pt(i, R * (s / 100)));
+  html += `<polygon points="${poly(dataPts)}" fill="rgba(196,77,255,.2)" stroke="url(#grad)" stroke-width="2.5"/>`;
+
+  // Data points
+  dataPts.forEach(([x, y]) => {
+    html += `<circle cx="${x}" cy="${y}" r="4" fill="var(--purple)"/>`;
+  });
+
+  // Labels
+  CATS.forEach((c, i) => {
+    const [x, y] = pt(i, R + 20);
+    const anchor = x < cx - 4 ? 'end' : x > cx + 4 ? 'start' : 'middle';
+    html += `<text x="${x}" y="${y}" text-anchor="${anchor}" dominant-baseline="middle" font-size="11" fill="#555">${c.icon}${c.name.replace('思考','').replace('認識','').replace('方向性','').replace('ルート','ルート')}</text>`;
+  });
+
+  html += `
+    <defs>
+      <linearGradient id="grad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#ff6b9d"/>
+        <stop offset="100%" stop-color="#c44dff"/>
+      </linearGradient>
+    </defs>
+  `;
+
+  svg.innerHTML = html;
+}
+</script>
+</body>
+</html>
